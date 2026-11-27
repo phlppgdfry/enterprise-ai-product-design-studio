@@ -971,6 +971,9 @@
       });
 
       // Approval form handler
+      // Escape anything interpolated into innerHTML (reviewer name comes straight from a form field).
+      const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
       document.getElementById('approval-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const reviewer = document.getElementById('reviewer-name').value.trim();
@@ -1007,17 +1010,17 @@
         out.innerHTML = `
           <div class="space-y-3">
             <div class="p-3 rounded bg-emerald-50 border border-emerald-300 text-emerald-900">
-              <div class="font-bold">✓ ${data.status} (${data.selectedVariant.variantKey}: ${data.selectedVariant.name})</div>
-              <div class="mt-1">Reviewer: <strong>${data.reviewer}</strong> · Target Repo: <span class="mono">${data.targetRepository}</span></div>
-              <div class="mono text-[11px] mt-1">Output Path: ${data.productionFilePath} · Checks: ${data.verificationSummary.passedDimensions}</div>
+              <div class="font-bold">✓ ${esc(data.status)} (${esc(data.selectedVariant.variantKey)}: ${esc(data.selectedVariant.name)})</div>
+              <div class="mt-1">Reviewer: <strong>${esc(data.reviewer)}</strong> · Target Repo: <span class="mono">${esc(data.targetRepository)}</span></div>
+              <div class="mono text-[11px] mt-1">Output Path: ${esc(data.productionFilePath)} · Checks: ${esc(data.verificationSummary.passedDimensions)}</div>
             </div>
             <div>
               <div class="font-semibold text-slate-800 mb-1">Discarded Prototype Scaffolding:</div>
               <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
-                ${data.discardedScaffolding.map((s) => `<li>${s}</li>`).join('')}
+                ${data.discardedScaffolding.map((s) => `<li>${esc(s)}</li>`).join('')}
               </ul>
             </div>
-            <pre class="mono text-[11px] bg-slate-900 text-slate-100 p-3 rounded max-h-64 overflow-x-auto">${data.productionComponentCode.replace(/</g, '&lt;')}</pre>
+            <pre class="mono text-[11px] bg-slate-900 text-slate-100 p-3 rounded max-h-64 overflow-x-auto">${esc(data.productionComponentCode)}</pre>
           </div>`;
       });
 
